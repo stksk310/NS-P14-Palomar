@@ -81,20 +81,63 @@ applies `NSP14.NumericalSemigroup.p14_totalBetti_le_intervalCompletion` from
 [`NSP14/Main.lean`](NSP14/Main.lean). Write `e` for the number of minimal generators of `S` and
 `w = M - m` for its width. The development splits into six regions, and
 [`NSP14/Main/Partition.lean`](NSP14/Main/Partition.lean) proves that every `S` lies in exactly one.
+The *normalized width* `u` is `w` divided by the greatest common divisor of the differences between
+the minimal generators and `m`.
 
 | Region | Main module | Method |
 |---|---|---|
-| `e = 1`, `e = 2` | `NSP14.SmallEmbedding.Base` | direct computation |
-| `e = 3` | `NSP14.SmallEmbedding.ThreeComparison` | direct comparison of three-variable presentations |
+| `e = 1`, `e = 2` | `NSP14.SmallEmbedding.Base` | direct computation of the Betti numbers of `S` |
+| `e = 3` | `NSP14.SmallEmbedding.ThreeComparison` | three cases, described below |
 | `e ≥ 4`, `w ≥ m - 1` | `NSP14.Ordinary.Closure` | reduction by the generator `m`, using the Apéry set and linear cuts |
 | `e = 4`, `w ≤ m - 2` | `NSP14.NarrowFour.Comparison` | reduction by both end generators; counting monomials in two variables |
 | `e ≥ 5`, `w ≤ m - 2` | `NSP14.Width.Closure` | reduction by both end generators; sumsets in cyclic groups and lex ideals |
 
+For `e = 3` the argument depends on the width.
+
+- If `w ≥ m - 1`, it is the argument of the region `e ≥ 4`, `w ≥ m - 1`: the reduction by `m`, with the
+  Apéry set and linear cuts, is proved for all `e ≥ 3`.
+- If `w ≤ m - 2` and `u = 2`, the three generators form an arithmetic sequence. If its common
+  difference is 1, then `S` is its own interval completion. Otherwise the formula for arithmetic
+  sequences bounds the Betti numbers of `S`, and they are compared with those of the completion.
+- If `w ≤ m - 2` and `u ≥ 3`, reduction by both end generators leaves a quotient of a polynomial ring
+  in one variable. Its Koszul homology, with a correction for the annihilators, bounds the Betti
+  numbers of `S` in degrees 1, 2 and 3, and the higher ones vanish. These bounds are compared with
+  lower bounds for the Betti numbers of the interval completion.
+
+In the narrow regions with `e ≥ 4`, the smallest normalized width `u = e - 1` again means that the
+generators form an arithmetic sequence, and it is treated in the same way as `u = 2` above.
+
 The initial form of `t^m` can be a zero divisor in the tangent cone, so both reductions keep track
-of its annihilator. The Betti numbers of the interval completion come from the known formula for
-arithmetic sequences. The results used along the way, including Kneser's theorem, the
+of its annihilator. The Betti numbers of the interval completion are given by the known formula for
+arithmetic sequences. For `w ≥ m - 1` the completion has `m` minimal generators, and this case of the
+formula is proved separately. The results used along the way, including Kneser's theorem, the
 Savchev–Chen theorem, the degree-two case of Green's theorem and the comparison with lex ideals,
 are proved in Lean in the form in which they are needed.
+
+### Arbitrary fields
+
+The theorem holds over every field `k`, including finite ones, but some steps need an infinite field
+or generic coefficients. They are carried out over an extension of `k`, and the result is brought
+back to `k`.
+
+- **Linear cuts.** For `w ≥ m - 1` and `e ≥ 3`, the linear forms are chosen by the degree-two case of
+  Green's theorem, which needs an infinite field. They are chosen over the rational function field
+  `k(t)` (`InfiniteScalarField` in
+  [`InfiniteScalarField.lean`](NSP14/Homological/InfiniteScalarField.lean)). The tangent cone of `S`
+  has the same total Betti numbers over `k(t)` as over `k` (`actualG_totalBetti_baseChange` in
+  [`ActualCoefficientBaseChange.lean`](NSP14/Homological/ActualCoefficientBaseChange.lean)), so the
+  bound holds over `k`.
+- **Arithmetic sequences.** For at least three generators, the proof of the general formula uses
+  sufficiently many distinct elements of the field. It is also carried out over `k(t)` and brought
+  back by the same theorem
+  ([`BettiFormula.lean`](NSP14/ArithmeticSequence/BettiFormula.lean)).
+- **Lex ideals.** The comparison with lex ideals, used in part of the range `e ≥ 6`, `w ≤ m - 2`,
+  takes linear forms with indeterminate coefficients. It passes through finitely many extensions,
+  each the fraction field of a polynomial ring over the previous field. Extending the field changes
+  neither the Hilbert function nor the graded Betti numbers, so the comparison holds over `k`
+  ([`BettiComparison.lean`](NSP14/Lex/BettiComparison.lean)).
+
+The remaining steps work directly over `k`. No step assumes anything about the characteristic.
 
 ## Building and checking
 

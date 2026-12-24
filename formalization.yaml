@@ -65,7 +65,8 @@ sources:
     author_endorsement: "not-contacted"
     note: >-
       States the inequality for all Betti numbers and proves it for three generators. The formal
-      proof does not use this theorem; it proves the three-generator comparison directly.
+      proof does not use this theorem. It proves the three-generator case in Lean, by separate
+      arguments for wide semigroups, arithmetic sequences and the remaining narrow semigroups.
   - title: "Bounds for syzygies of monomial curves"
     authors: ["Giulio Caviglia", "Alessio Moscariello", "Alessio Sammartano"]
     id: "arXiv:2307.05770v2"
